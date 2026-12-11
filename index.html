@@ -497,14 +497,12 @@ function mountForm(){
       host.appendChild(b);
     });
   };
-  /* кнопка «Оставить заявку»: машина уже известна, начинаем со второго вопроса */
-  box.preset=function(m){
+  /* кнопка «Оставить заявку»: всегда начинаем с первого вопроса */
+  box.restart=function(){
     box.classList.remove('done');
-    if(ans.machine!==m)form.elements.question.value='';
-    ans.machine=m;
-    show(at==='machine'?'money':at);
+    show('machine');
   };
-  $$('.opt',box).forEach(function(b){b.addEventListener('click',function(){var s=b.closest('.step').getAttribute('data-step');ans[s]=b.getAttribute('data-v');show(ORDER[ORDER.indexOf(s)+1])})});
+  $$('.opt',box).forEach(function(b){b.addEventListener('click',function(){var s=b.closest('.step').getAttribute('data-step'),v=b.getAttribute('data-v');if(s==='machine'&&ans.machine&&ans.machine!==v)form.elements.question.value='';ans[s]=v;show(ORDER[ORDER.indexOf(s)+1])})});
   $$('.back',box).forEach(function(b){b.addEventListener('click',function(){show(ORDER[ORDER.indexOf(at)-1])})});
   form.addEventListener('submit',function(e){
     e.preventDefault();
@@ -534,7 +532,7 @@ function mountForm(){
 $$('[data-form]').forEach(function(el){el.addEventListener('click',function(e){
   e.preventDefault();
   var from=el.getAttribute('data-form'),m=document.body.getAttribute('data-machine');
-  mountForm().preset(m);
+  mountForm().restart();
   track('FormOpen',{source:from||'menu',content_name:m},true);
   $('#formHost').scrollIntoView({behavior:'smooth',block:'start'});
 })});
